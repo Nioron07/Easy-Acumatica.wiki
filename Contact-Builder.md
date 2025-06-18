@@ -1,5 +1,3 @@
-# ContactBuilder & Attribute
-
 This page provides an in-depth guide to constructing Contact payloads using the `ContactBuilder` and `Attribute` helpers in **easy-acumatica**. You’ll learn how to assemble complex JSON structures with a fluent API—with no need to memorize Acumatica’s exact field names or nesting.
 
 ---
