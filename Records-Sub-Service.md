@@ -1,5 +1,3 @@
-# RecordsService
-
 This page provides a guide to using the `RecordsService` sub-service in **easy-acumatica**. You’ll learn how to access it via the `AcumaticaClient`, explore its create and update methods, and see examples of creating and updating records for any top-level entity.
 
 ---
