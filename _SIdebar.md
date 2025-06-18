@@ -1,4 +1,4 @@
-* [Home](/)
+* [Home](/Home)
 * [Getting Started](/Getting-Started)
 * **Services**
   * [AcumaticaClient](/AcumaticaClient)
