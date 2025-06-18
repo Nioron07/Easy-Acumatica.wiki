@@ -1,5 +1,3 @@
-# ContactsService
-
 This page provides a guide to using the `ContactsService` sub-service in **easy-acumatica**. You’ll learn how to import it, explore its methods and parameters, and see examples of listing, creating, updating, deactivating, and linking contacts.
 
 ---
