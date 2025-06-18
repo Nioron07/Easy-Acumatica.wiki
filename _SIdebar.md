@@ -3,9 +3,9 @@
 * **Services**
   * [AcumaticaClient](/Nioron07/Easy-Acumatica/wiki/Client-Usage)
   * **Sub-Services**
-    * [ContactsService](/Nioron07/Easy-Acumatica/wiki/Contacts-Sub-Service)
-    * [RecordsService](/Nioron07/Easy-Acumatica/wiki/Records-Sub-Service)
+    * [ContactsService](Contacts-Sub-Service)
+    * [RecordsService](Records-Sub-Service)
 * **Models**
-  * [RecordBuilder](/Nioron07/Easy-Acumatica/wiki/RecordBuilder)
-  * [ContactBuilder](/Nioron07/Easy-Acumatica/wiki/ContactBuilder)
+  * [RecordBuilder](/Nioron07/Easy-Acumatica/wiki/Record-Builder)
+  * [ContactBuilder](/Nioron07/Easy-Acumatica/wiki/Contact-Builder)
   * [Filters & QueryOptions](/Nioron07/Easy-Acumatica/wiki/Filters-&-QueryOptions)
