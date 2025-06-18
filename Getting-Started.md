@@ -1,6 +1,3 @@
-
-# Getting Started
-
 This page walks through installation, client configuration, and a few basic calls so you can be productive in minutes.
 
 ---
