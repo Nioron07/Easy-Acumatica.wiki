@@ -1,5 +1,3 @@
-# AcumaticaClient
-
 This page provides a practical guide to using the `AcumaticaClient` wrapper in **easy-acumatica**. You’ll learn how to import, initialize, manage sessions, access sub‑services, and perform common API calls—all with concise examples.
 
 ---
