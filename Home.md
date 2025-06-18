@@ -1,5 +1,3 @@
-# Easy-Acumatica — Wiki Home
-
 Easy-Acumatica is a **typed Python wrapper** for Acumatica ERP’s contract-based REST API.  
 It removes the boilerplate of manual HTTP calls while keeping everything transparent and test-friendly.
 
