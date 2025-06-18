@@ -1,5 +1,3 @@
-# Filters & QueryOptions
-
 This page dives deep into using `Filter` and `QueryOptions` from **easy-acumatica** to build flexible, type-safe OData‑v3 queries without manual string manipulation.
 
 ---
