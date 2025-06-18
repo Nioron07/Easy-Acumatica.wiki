@@ -120,4 +120,10 @@ order.add_detail("OrderLines").field("InventoryID", "ABC123").field("Quantity", 
 order.add_detail("OrderLines").field("InventoryID", "XYZ789").field("Quantity", 2)
 
 payload = order.build()
+
+new_record = client.records.create_record(
+            API_VERSION,
+            "SalesOrder",
+            payload, # .build() is called within the function
+        )
 ```
