@@ -1,5 +1,3 @@
-# RecordBuilder & _RecordBase
-
 The `RecordBuilder` (and its internal mix-in `_RecordBase`) offers a fluent, generic way to construct JSON payloads for **any** Acumatica entity—customers, orders, stock items, etc.—without manual nesting or merging.
 
 ---
