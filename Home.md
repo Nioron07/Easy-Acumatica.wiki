@@ -3,19 +3,6 @@ It removes the boilerplate of manual HTTP calls while keeping everything transpa
 
 ---
 
-## Why Easy-Acumatica?
-
-|                     | Easy-Acumatica | Raw REST calls |
-|---------------------|---------------|----------------|
-| Session management  | yes | no |
-| Chainable record/query builders | yes | no |
-| Typed payloads      | yes | no |
-| Centralised error handling | yes | no |
-| pytest-ready (requests-mock) | yes | — |
-| Zero dependencies beyond `requests` | yes | — |
-
----
-
 ## Key Features
 
 ### Robust API Client  
@@ -37,6 +24,3 @@ It removes the boilerplate of manual HTTP calls while keeping everything transpa
 ### Test-First Design  
 * All HTTP traffic goes through `requests`, so `requests-mock` slots in without adapters.  
 * Reference pytest modules demonstrate expected patterns.
-
-### Minimal Magic  
-* No code generation or metaprogramming. The public surface is regular, inspectable Python.
