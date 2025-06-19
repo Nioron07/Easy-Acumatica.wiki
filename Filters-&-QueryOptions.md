@@ -1,12 +1,12 @@
-This page dives deep into using `Filter` and `QueryOptions` from **easy-acumatica** to build flexible, type-safe OData‑v3 queries without manual string manipulation.
+This page dives deep into using `Filter` and `QueryOptions` from **easy-acumatica** to build flexible, type-safe OData-v3 queries without manual string manipulation.
 
 ---
 
 ## 1. Importing the Helpers
 
 ```python
-from easy_acumatica.models.filters import Filter, QueryOptions
-````
+from easy_acumatica.models.filter_builder import Filter, QueryOptions
+```
 
 ## 2. The `Filter` Class
 
@@ -20,14 +20,12 @@ from easy_acumatica.models.filters import Filter, QueryOptions
   f1 = Filter().eq("Quantity", 10)
   assert f1.build() == "Quantity eq 10"
   ```
-
 * **Greater Than / Less Than**
 
   ```python
   f2 = Filter().gt("Price", 99.99)
   f3 = Filter().lt("Price", 150)
   ```
-
 * **String Contains** (uses `substringof` under the hood)
 
   ```python
@@ -35,9 +33,28 @@ from easy_acumatica.models.filters import Filter, QueryOptions
   # => "substringof('Acme',CustomerName)"
   ```
 
-> **Note:** Strings are automatically quoted and escaped. E.g., `Filter().eq("Name", "O'Connor")` → `Name eq 'O''Connor'`.
+> **Note:** Strings are automatically quoted and escaped.
+> E.g.,
+>
+> ```python
+> Filter().eq("Name", "O'Connor")
+> # => "Name eq 'O''Connor'"
+> ```
 
-### 2.2 Combining Filters
+### 2.2 Custom‑Field References
+
+You can refer to Acumatica custom‑fields (Usr… fields) via the static `cf(...)` helper:
+
+```python
+cf_expr = Filter.cf("Decimal", "Document", "CuryBalanceWOTotal")
+# => "cf.Decimal(f='Document.CuryBalanceWOTotal')"
+
+// use in a predicate:
+f_amount = Filter().eq(cf_expr, "0M")
+# => "cf.Decimal(f='Document.CuryBalanceWOTotal') eq '0M'"
+```
+
+### 2.3 Combining Filters
 
 * **Logical AND**
 
@@ -45,13 +62,11 @@ from easy_acumatica.models.filters import Filter, QueryOptions
   f_and = Filter().eq("Status", "Open").and_(Filter().gt("Amount", 1000))
   # => "Status eq 'Open' and Amount gt 1000"
   ```
-
 * **Logical OR**
 
   ```python
   f_or = Filter().contains("Notes", "urgent").or_(Filter().lt("DueDate", "2025-01-01"))
   ```
-
 * **Nested Composition**
 
   ```python
@@ -67,9 +82,13 @@ from easy_acumatica.models.filters import Filter, QueryOptions
   # => "Type eq 'Invoice' and (substringof('123',CustomerID) or Total gt 500)"
   ```
 
+---
+
 ## 3. The `QueryOptions` Class
 
-`QueryOptions` bundles common OData parameters: `$filter`, `$expand`, `$select`, `$top`, and `$skip`. Call `.to_params()` to get a `dict` suitable for `requests.get(..., params=...)`.
+`QueryOptions` bundles common OData parameters:
+`$filter`, `$expand`, `$select`, `$top`, `$skip` **and** `$custom`.
+Call `.to_params()` to get a `dict` suitable for `requests.get(..., params=...)`.
 
 ### 3.1 Basic Usage
 
@@ -98,7 +117,7 @@ opts2 = QueryOptions(
     expand=["Supplier", "WarehouseLocation"],
     select=["ItemID", "Supplier/SupplierName"]
 )
-# => params['$expand'] = 'Supplier,WarehouseLocation'
+# => params['$expand'] == 'Supplier,WarehouseLocation'
 ```
 
 ### 3.3 Skip & Pagination
@@ -108,9 +127,29 @@ page1 = QueryOptions(filter=flt, top=20, skip=0)
 page2 = QueryOptions(filter=flt, top=20, skip=20)
 ```
 
+### 3.4 Custom Fields (`$custom`)
+
+Request custom‑fields or user‑defined selectors:
+
+```python
+opts_c = QueryOptions(
+    filter=flt,
+    select=["ContactID", "DisplayName"],
+    custom=["ItemSettings.UsrRepairItemType","OtherView.UsrFlag"]
+)
+print(opts_c.to_params())
+# {
+#   '$filter': "Category eq 'Hardware' and Stock lt 20",
+#   '$select': 'ContactID,DisplayName',
+#   '$custom': 'ItemSettings.UsrRepairItemType,OtherView.UsrFlag'
+# }
+```
+
+---
+
 ## 4. Raw String Filters
 
-You can also supply a raw OData string if you need advanced syntax:
+If you need advanced OData syntax, supply a raw string:
 
 ```python
 opts_raw = QueryOptions(
@@ -119,28 +158,31 @@ opts_raw = QueryOptions(
 )
 ```
 
+---
+
 ## 5. Advanced Examples
 
 ### 5.1 Combining Multiple Conditions
 
 ```python
-# Find paid invoices over $1,000 for customer 'CUST100' with notes containing 'urgent'
+# paid invoices > $1,000 for CUST100 with 'urgent' notes
 f_paid = Filter().eq("IsPaid", True)
- f_amt = Filter().gt("TotalAmt", 1000)
- f_cust = Filter().eq("CustomerID", "CUST100")
- f_notes = Filter().contains("Notes", "urgent")
+f_amt = Filter().gt("TotalAmt", 1000)
+f_cust = Filter().eq("CustomerID", "CUST100")
+f_notes = Filter().contains("Notes", "urgent")
+
 combined = f_paid.and_(f_amt).and_(f_cust).and_(f_notes)
-params = QueryOptions(filter=combined, select=["InvoiceNbr", "TotalAmt"]).to_params()
+params = QueryOptions(filter=combined, select=["InvoiceNbr","TotalAmt"]).to_params()
 ```
 
 ### 5.2 Mixing Expand and Filters
 
 ```python
-# Get orders including line items, but only where order status is 'Shipped'
+# get shipped orders with line items
 f_status = Filter().eq("OrderStatus", "Shipped")
 opts = QueryOptions(
-    filter=f_status,
-    expand=["OrderLines"],
-    select=["OrderNbr", "OrderLinesQty", "OrderLinesAmount"]
+    filter = f_status,
+    expand = ["OrderLines"],
+    select = ["OrderNbr","OrderLinesQty","OrderLinesAmount"]
 )
 ```
