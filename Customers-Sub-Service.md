@@ -12,7 +12,7 @@ from easy_acumatica.models.customer_builder import CustomerBuilder
 
 ## **2. Retrieving Customers**
 
-### **get_customers(api_version, options=None)**
+### **`get_customers(api_version, options=None)`**
 
 This is the main method for fetching a list of customer records. It can be used to get all customers or a filtered, specific list by using QueryOptions.
 
