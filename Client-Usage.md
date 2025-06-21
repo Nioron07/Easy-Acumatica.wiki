@@ -1,4 +1,4 @@
-This page provides a practical guide to using the `AcumaticaClient` wrapper in **`easy-acumatica`**. You’ll learn how to import, initialize, manage sessions, access sub-services, and perform common API calls—all with concise examples.
+This page provides a practical guide to using the `AcumaticaClient` wrapper in **`easy-acumatica`**. You’ll learn how to import, initialize, manage sessions, access sub‑services, and perform common API calls—all with concise examples.
 
 ## **1. Importing the Client**
 
@@ -6,7 +6,7 @@ This page provides a practical guide to using the `AcumaticaClient` wrapper in *
 from easy_acumatica import AcumaticaClient
 ```
 
-No additional packages are needed—everything is bundled under the top-level easy_acumatica module.
+No additional packages are needed—everything is bundled under the top‑level `easy_acumatica` module.
 
 ## **2. Creating an Instance**
 
@@ -33,10 +33,10 @@ client = AcumaticaClient(
 * `password (str)`: Your Acumatica password.  
 * `tenant (str)`: Target tenant (company) code.  
 * `branch (str)`: Branch code within the tenant.  
-* `locale (str, optional)`: UI locale; omit or pass None to use the server default.  
-* `verify_ssl (bool, optional)`: Whether to validate SSL certificates. Defaults to True.  
-* `persistent_login (bool, optional)`: If True (default), the client logs in once upon creation and logs out automatically when the program exits. If False, the client will log in before and log out after every single API call.  
-* `retry_on_idle_logout (bool, optional)`: If True (default), the client will automatically re-authenticate and retry an API call one time if it fails with a 401 Unauthorized error, which can happen if the session times out on the server.
+* `locale (str, optional)`: UI locale; omit or pass `None` to use the server default.  
+* `verify_ssl (bool, optional)`: Whether to validate SSL certificates. Defaults to `True`.  
+* `persistent_login (bool, optional)`: If `True` (default), the client logs in once upon creation and logs out automatically when the program exits. If `False`, the client will log in before and log out after every single API call.  
+* `retry_on_idle_logout (bool, optional)`: If `True` (default), the client will automatically re-authenticate and retry an API call one time if it fails with a 401 Unauthorized error, which can happen if the session times out on the server.
 
 ## **3. Session Lifecycle**
 
@@ -45,19 +45,19 @@ The client manages a single authenticated HTTP session via `requests.Session`.
 ### **3.1. Login Behavior**
 
 * If `persistent_login` is `True`, the client logs in upon creation.  
-* You can call `client.login()` manually if needed, which is useful if you have `persistent_login` set to `False`. The method returns the HTTP status code.
+* You can call `client.login()` manually if needed, which is useful if you have `persistent_login` set to `False`. The method returns the HTTP status code.  
 
-  ```python
+```python
   status = client.login()  # 204 if already logged in, otherwise the status from the server
-  ```
+```
 
 ### **3.2. Logout and Cleanup**
 
 * Call `client.logout()` to explicitly end the session and clear cookies.
 
-  ```python
+```python
   status = client.logout() # 204 if not logged in, otherwise the status from the server
-  ```
+```
 
 * A logout is also registered to run automatically when your program exits, ensuring the session is always cleaned up properly.
 
@@ -74,6 +74,10 @@ Access Acumatica endpoints through typed sub-services attached to the client.
 | files | `FilesService` | Methods for file attachments. |
 | inquiries | `InquiriesService` | Methods for Generic Inquiries. |
 | records | `RecordsService` | Generic CRUD for any top-level entity. |
+| transactions | `TransactionsService` | Methods for retrieving ledger transaction data. |
+| actions | `ActionsService` | Methods for executing standard and custom business logic actions. |
+| activities | `ActivitiesService` | Methods for creating and linking activities to other records. |
+| accounts | `AccountsService` | Methods for managing GL Accounts and Account Groups. |
 
 ## **5. Usage Examples**
 
@@ -119,6 +123,7 @@ print(response)
 ### **5.3. Explicit Logout**
 
 # This is optional if `persistent_login` is `True`, as it will happen automatically  
+
 ```python
 client.logout()  
 ```
