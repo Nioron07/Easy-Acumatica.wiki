@@ -2,20 +2,20 @@ This guide explains how to use the F object from **easy-acumatica** to build fle
 
 ## **1\. Importing the Helper**
 
-To get started, import the F factory object.
+To get started, import the `F` factory object.
 
 ```python
 from easy_acumatica.models.filter_builder import F
 ```
 
-## **2\. The F Object: Your Gateway to Filtering**
+## **2\. The `F` Object: Your Gateway to Filtering**
 
-The F object is a factory for creating **filter expressions**. You can refer to any field in your Acumatica entity by simply accessing it as an attribute on F.
+The `F` object is a factory for creating **filter expressions**. You can refer to any field in your Acumatica entity by simply accessing it as an attribute on `F`.
 
 * `F.FieldName` creates an expression for a standard field.  
 * `F.MainContact.Email` creates an expression for a field on a linked entity.
 
-These F objects can then be combined using standard Python operators to build your filter.
+These `F` objects can then be combined using standard Python operators to build your filter.
 
 ## **3\. Building Filters with Operators**
 
@@ -34,7 +34,7 @@ You can use familiar Python operators to create your filter logic. The library a
 
 ### **3.2. Logical Operators**
 
-Because Python's and, or, and not keywords cannot be overloaded, we use the bitwise operators &, |, and \~ for logical operations.
+Because Python's and, or, and not keywords cannot be overloaded, we use the bitwise operators `&`, `|`, and `~` for logical operations.
 
 | Python Operator | OData Equivalent | Example |
 | - | - | - |
@@ -58,7 +58,7 @@ inventory_check = (F.QtyOnHand - F.QtyOnOrders) > 0
 
 ## **4\. Using OData Functions**
 
-For OData functions like tolower, substringof, or round, you can chain methods directly onto your F object expressions.
+For OData functions like tolower, substringof, or round, you can chain methods directly onto your `F` object expressions.
 
 ### **4.1. String Functions**
 
