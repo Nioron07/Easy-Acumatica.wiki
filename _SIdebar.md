@@ -9,6 +9,10 @@
     * [CodesService](Codes-Sub-Service)
     * [FilesService](Files-Sub-Service)
     * [CustomersService](Customers-Sub-Service)
+    * [ActionsService](Actions-Sub-Service)
+    * [TransactionsService](Transactions-Sub-Service)
+    * [AcccountsService](Acccounts-Sub-Service)
+    * [ActivitiesService](Activities-Sub-Service)
 * **Models**
   * [RecordBuilder](/Nioron07/Easy-Acumatica/wiki/Record-Builder)
   * [ContactBuilder](/Nioron07/Easy-Acumatica/wiki/Contact-Builder)

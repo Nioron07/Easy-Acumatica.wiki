@@ -2,7 +2,7 @@ This guide covers the `FilesService`, which provides a set of tools for managing
 
 ## **1. Accessing the Service**
 
-The `FilesService` is available as an attribute on your main AcumaticaClient instance.
+The `FilesService` is available as an attribute on your main `AcumaticaClient` instance.
 
 # Assuming 'client' is an initialized `AcumaticaClient`
 
@@ -100,4 +100,24 @@ try:
 
 except Exception as e:  
     print(f"Could not retrieve file list: {e}")  
+```
+
+## **4. Deleting a File**
+
+### **`delete_file(api_version, file_id)`**
+
+This method permanently deletes a file attachment from Acumatica using its unique `file_id`.
+
+**Example: Delete a specific file attachment**
+
+```python
+# First, you need the ID of the file you want to delete.  
+# You can get this from the file metadata.  
+file_id_to_delete = "9be45eb7-f97d-400b-96a5-1c4cf82faa96"
+
+try:  
+    client.files.delete_file("24.200.001", file_id_to_delete)  
+    print(f"File {file_id_to_delete} deleted successfully.")  
+except Exception as e:  
+    print(f"Failed to delete file: {e}")
 ```

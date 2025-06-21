@@ -4,7 +4,7 @@ This guide covers the `RecordsService`, which is a powerful, generic wrapper for
 
 The `RecordsService` is available as an attribute on your main AcumaticaClient instance.
 
-# Assuming 'client' is an initialized AcumaticaClient
+# Assuming 'client' is an initialized `AcumaticaClient`
 
 ```python
 records_service = client.records
@@ -157,4 +157,25 @@ client.records.delete_record_by_key_field(
     key="SO",  
     value="SO006724"  
 )  
+```
+
+## **5. Discovering Custom Fields**
+
+### **`get_custom_field_schema(api_version, entity)`**
+
+A powerful introspection tool that retrieves the schema for all custom and user-defined fields associated with an entity. This is useful for dynamically building integrations.
+
+**Example: Get the custom field schema for the StockItem entity.**
+
+```python
+try:  
+    schema = client.records.get_custom_field_schema(  
+        "24.200.001",  
+        entity="StockItem"  
+    )  
+    # The 'schema' variable now holds a dictionary detailing all custom fields,  
+    # including their names, view names, and types.  
+    print(schema)  
+except Exception as e:  
+    print(f"Failed to retrieve schema: {e}")  
 ```
