@@ -79,6 +79,107 @@ Access Acumatica endpoints through typed sub-services attached to the client.
 | activities | `ActivitiesService` | Methods for creating and linking activities to other records. |
 | accounts | `AccountsService` | Methods for managing GL Accounts and Account Groups. |
 
+## **5. `get_endpoint_info()`**
+This method is meant to provide general Acumatica build information as well as provide a list of endpoints
+
+```python
+client = AcumaticaClient(
+      base_url=cfg["ACU_URL"],
+      username=cfg["ACU_USER"],
+      password=cfg["ACU_PASS"],
+      tenant=cfg["ACU_TENANT"],
+      branch=cfg.get("ACU_BRANCH"),
+      locale=cfg.get("ACU_LOCALE"),
+  )
+
+  endpoints = client.get_endpoint_info()
+  print(endpoints)
+# {
+#     "version": {
+#         "acumaticaBuildVersion": "25.093.0036",
+#         "databaseVersion": "25.093.0036"
+#     },
+#     "endpoints": [
+#         {
+#             "name": "Default",
+#             "version": "20.200.001",
+#             "href": "/testdata/entity/Default/20.200.001/"
+#         },
+#         {
+#             "name": "eCommerce",
+#             "version": "20.200.001",
+#             "href": "/testdata/entity/eCommerce/20.200.001/"
+#         },
+#         {
+#             "name": "MANUFACTURING",
+#             "version": "21.200.001",
+#             "href": "/testdata/entity/MANUFACTURING/21.200.001/"
+#         },
+#         {
+#             "name": "Default",
+#             "version": "22.200.001",
+#             "href": "/testdata/entity/Default/22.200.001/"
+#         },
+#         {
+#             "name": "eCommerce",
+#             "version": "22.200.001",
+#             "href": "/testdata/entity/eCommerce/22.200.001/"
+#         },
+#         {
+#             "name": "GLConsolidation",
+#             "version": "22.200.001",
+#             "href": "/testdata/entity/GLConsolidation/22.200.001/"
+#         },
+#         {
+#             "name": "MANUFACTURING",
+#             "version": "23.100.001",
+#             "href": "/testdata/entity/MANUFACTURING/23.100.001/"
+#         },
+#         {
+#             "name": "Default",
+#             "version": "23.200.001",
+#             "href": "/testdata/entity/Default/23.200.001/"
+#         },
+#         {
+#             "name": "DeviceHub",
+#             "version": "23.200.001",
+#             "href": "/testdata/entity/DeviceHub/23.200.001/"
+#         },
+#         {
+#             "name": "eCommerce",
+#             "version": "23.200.001",
+#             "href": "/testdata/entity/eCommerce/23.200.001/"
+#         },
+#         {
+#             "name": "MANUFACTURING",
+#             "version": "23.200.001",
+#             "href": "/testdata/entity/MANUFACTURING/23.200.001/"
+#         },
+#         {
+#             "name": "Default",
+#             "version": "24.200.001",
+#             "href": "/testdata/entity/Default/24.200.001/"
+#         },
+#         {
+#             "name": "eCommerce",
+#             "version": "24.200.001",
+#             "href": "/testdata/entity/eCommerce/24.200.001/"
+#         },
+#         {
+#             "name": "MANUFACTURING",
+#             "version": "24.200.001",
+#             "href": "/testdata/entity/MANUFACTURING/24.200.001/"
+#         },
+#         {
+#             "name": "MANUFACTURING",
+#             "version": "25.100.001",
+#             "href": "/testdata/entity/MANUFACTURING/25.100.001/"
+#         }
+#     ]
+# }
+
+```
+
 ## **5. Usage Examples**
 
 ### **5.1. Fetching Customers**
