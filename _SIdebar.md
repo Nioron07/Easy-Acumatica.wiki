@@ -9,5 +9,6 @@
 * **Models**
   * [RecordBuilder](/Nioron07/Easy-Acumatica/wiki/Record-Builder)
   * [ContactBuilder](/Nioron07/Easy-Acumatica/wiki/Contact-Builder)
-  * [inquiryBuilder](/Nioron07/Easy-Acumatica/wiki/Inquiry-Builder)
-  * [Filters & QueryOptions](/Nioron07/Easy-Acumatica/wiki/Filters-&-QueryOptions)
+  * [InquiryBuilder](/Nioron07/Easy-Acumatica/wiki/Inquiry-Builder)
+  * [Filters](/Nioron07/Easy-Acumatica/wiki/Filters)
+  * [QueryOptions](/Nioron07/Easy-Acumatica/wiki/QueryOptions)
