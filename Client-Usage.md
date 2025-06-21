@@ -1,124 +1,124 @@
-This page provides a practical guide to using the `AcumaticaClient` wrapper in **easy-acumatica**. You’ll learn how to import, initialize, manage sessions, access sub‑services, and perform common API calls—all with concise examples.
+This page provides a practical guide to using the `AcumaticaClient` wrapper in **`easy-acumatica`**. You’ll learn how to import, initialize, manage sessions, access sub-services, and perform common API calls—all with concise examples.
 
----
-
-## 1. Importing the Client
+## **1. Importing the Client**
 
 ```python
 from easy_acumatica import AcumaticaClient
 ```
 
-No additional packages are needed—everything is bundled under the top‑level `easy_acumatica` module.
+No additional packages are needed—everything is bundled under the top-level easy_acumatica module.
 
----
+## **2. Creating an Instance**
 
-## 2. Creating an Instance
-
-Instantiate `AcumaticaClient` with your connection parameters. Instantiation automatically logs in.
+Instantiate `AcumaticaClient` with your connection parameters. By default, the client logs in immediately upon creation.
 
 ```python
-client = AcumaticaClient(
-    base_url = "https://demo.acumatica.com",
-    username = "admin",
-    password = "Pa$$w0rd",
-    tenant = "Company",
-    branch = "HQ",
-    locale = "en-US",   # optional, defaults to server setting
-    verify_ssl = True        # default True, set False to skip TLS checks
+client = AcumaticaClient(  
+    base_url="https://demo.acumatica.com",  
+    username="admin",  
+    password="Pa$$w0rd",  
+    tenant="Company",  
+    branch="HQ",  
+    locale="en-US",              # Optional: defaults to server setting  
+    verify_ssl=True,             # Optional: defaults to True  
+    persistent_login=True,       # Optional: defaults to True  
+    retry_on_idle_logout=True    # Optional: defaults to True  
 )
 ```
 
 **Parameters:**
 
-- `base_url` (str): Root URL of the Acumatica site (no trailing slash).
-- `username` (str): Your Acumatica user name.
-- `password` (str): Your Acumatica password.
-- `tenant` (str): Target tenant (company) code.
-- `branch` (str): Branch code within the tenant.
-- `locale` (str, optional): UI locale; omit or pass `None` to use server default.
-- `verify_ssl` (bool): Whether to validate SSL certificates.
+* `base_url (str)`: Root URL of the Acumatica site (no trailing slash).  
+* `username (str)`: Your Acumatica user name.  
+* `password (str)`: Your Acumatica password.  
+* `tenant (str)`: Target tenant (company) code.  
+* `branch (str)`: Branch code within the tenant.  
+* `locale (str, optional)`: UI locale; omit or pass None to use the server default.  
+* `verify_ssl (bool, optional)`: Whether to validate SSL certificates. Defaults to True.  
+* `persistent_login (bool, optional)`: If True (default), the client logs in once upon creation and logs out automatically when the program exits. If False, the client will log in before and log out after every single API call.  
+* `retry_on_idle_logout (bool, optional)`: If True (default), the client will automatically re-authenticate and retry an API call one time if it fails with a 401 Unauthorized error, which can happen if the session times out on the server.
 
----
-
-## 3. Session Lifecycle
+## **3. Session Lifecycle**
 
 The client manages a single authenticated HTTP session via `requests.Session`.
 
-### 3.1 Automatic Login
+### **3.1. Login Behavior**
 
-- On instantiation, `login()` is called under the hood.
-- You can call `client.login()` manually if needed:
-  ```python
-  status = client.login()  # 200 for first login, 204 if already logged in
-  ```
-
-### 3.2 Logout and Cleanup
-
-- Call `client.logout()` to end the session and clear cookies:
+* If `persistent_login` is `True`, the client logs in upon creation.  
+* You can call `client.login()` manually if needed, which is useful if you have `persistent_login` set to `False`. The method returns the HTTP status code.
 
   ```python
-  status = client.logout()  # 200 on first logout, 204 if no active session
+  status = client.login()  # 204 if already logged in, otherwise the status from the server
   ```
 
-- A logout is also registered to run automatically at interpreter exit via `atexit`.
+### **3.2. Logout and Cleanup**
 
----
+* Call `client.logout()` to explicitly end the session and clear cookies.
 
-## 4. Sub‑Services and Properties
+  ```python
+  status = client.logout() # 204 if not logged in, otherwise the status from the server
+  ```
 
-Access Acumatica endpoints through typed sub‑services attached to the client:
+* A logout is also registered to run automatically when your program exits, ensuring the session is always cleaned up properly.
+
+## **4. Sub-Services and Properties**
+
+Access Acumatica endpoints through typed sub-services attached to the client.
+
+| Property | Type | Description |
+| :---- | :---- | :---- |
+| session | `requests.Session` | The underlying HTTP session for all requests. |
+| contacts | `ContactsService` | Methods for the Contact entity. |
+| customers | `CustomersService` | Methods for the Customer entity. |
+| codes | `CodesService` | Methods for payroll and benefit codes. |
+| files | `FilesService` | Methods for file attachments. |
+| inquiries | `InquiriesService` | Methods for Generic Inquiries. |
+| records | `RecordsService` | Generic CRUD for any top-level entity. |
+
+## **5. Usage Examples**
+
+### **5.1. Fetching Customers**
 
 ```python
-client.contacts  # ContactsService for fetching/updating contacts
-client.records   # RecordsService for generic CRUD operations
+from easy_acumatica.models.filter_builder import F  
+from easy_acumatica.models.query_builder import QueryOptions
+
+# Find all active customers in the RETAIL class  
+my_filter = (F.Status == 'Active') & (F.CustomerClass == 'RETAIL')  
+opts = QueryOptions(filter=my_filter, select=["CustomerID", "CustomerName"])
+
+# Retrieve a list of customers (returns JSON-decoded dict)  
+customers = client.customers.get_customers("24.200.001", options=opts)  
+print(customers)
 ```
 
-| Property     | Type               | Description                               |
-| ------------ | ------------------ | ----------------------------------------- |
-| `session`    | `requests.Session` | Underlying HTTP session for all requests. |
-| `contacts`   | `ContactsService`  | Methods for Contact entities.             |
-| `records`    | `RecordsService`   | Generic record create/read/update/delete. |
-| `codes`   | `CodesService`  | Allows for creation of payroll, benefit, and earning codes.|
-| `customers`    | `CustomersService`   | Methods for Customer entities. |
-| `files`    | `FilesService`   | Generic file create/read/update/delete. |
+### **5.2. Creating a Generic Record**
 
----
-
-## 5. Usage Examples
-
-### 5.1 Fetching Contacts
-
-```python
-# Retrieve a list of contacts (returns JSON-decoded dict)
-contacts = client.contacts.get_contacts("24.200.001")
-print(contacts)
-```
-
-### 5.2 Creating a Record
-
-Combine `AcumaticaClient` with `RecordBuilder` to post new records:
+Combine `AcumaticaClient` with `RecordBuilder` to post new records to any endpoint.
 
 ```python
 from easy_acumatica.models.record_builder import RecordBuilder
 
-# Build payload for a new Customer
-payload = (
-    RecordBuilder()
-        .field("CustomerID", "JOHNGOOD")
-        .field("CustomerName", "John Good")
+# Build payload for a new Stock Item  
+payload = (  
+    RecordBuilder()  
+    .field("InventoryID", "NEW-ITEM-001")  
+    .field("Description", "A Brand New Stock Item")  
+    .field("ItemClass", "STOCKITEM")  
 )
 
-# Send create request
-response = client.records.create_record(
-    api_version = "24.200.001",
-    endpoint = "Customer",
-    builder = payload
-)
+# Send the create request using the generic records service  
+response = client.records.create_record(  
+    api_version="24.200.001",  
+    entity="StockItem",  
+    record=payload  
+)  
 print(response)
 ```
 
-### 5.3 Explicit Logout
+### **5.3. Explicit Logout**
 
+# This is optional if `persistent_login` is `True`, as it will happen automatically  
 ```python
-client.logout()  # optional, automatic at exit otherwise
+client.logout()  
 ```
