@@ -122,7 +122,7 @@ print(response)
 
 ### **5.3. Explicit Logout**
 
-# This is optional if `persistent_login` is `True`, as it will happen automatically  
+This is optional if `persistent_login` is `True`, as it will happen automatically  
 
 ```python
 client.logout()  
