@@ -38,7 +38,7 @@ for customer in active_customers:
 
 ## **3. Creating and Updating Customers**
 
-### **create_customer(api_version, builder)**
+### **`create_customer(api_version, builder)`**
 
 Use this method to create a new customer record. You must provide a CustomerBuilder object containing the new customer's details.
 
@@ -78,7 +78,7 @@ updated_customer = client.customers.update_customer("24.200.001", update_payload
 
 The CustomersService also includes several helpers for common, specific tasks.
 
-### **assign_tax_zone(api_version, customer_id, tax_zone)**
+### **`assign_tax_zone(api_version, customer_id, tax_zone)`**
 
 Assigns a specific tax zone to a customer.
 
@@ -89,7 +89,7 @@ client.customers.assign_tax_zone(
     tax_zone="AVATAX"  
 )
 ```
-### **get_shipping_contact(api_version, customer_id)**
+### **`get_shipping_contact(api_version, customer_id)`**
 
 A convenient shortcut to retrieve just the ShippingContact object for a single customer. Returns the contact dictionary or None if not found.
 
@@ -103,7 +103,7 @@ if shipping_info:
     print(f"Shipping Contact Email: {shipping_info.get('Email', {}).get('value')}")
 ```
 
-### **update_customer_currency_overriding(api_version, customer_id, enable, currency_rate_type='SPOT')**
+### **`update_customer_currency_overriding(api_version, customer_id, enable, currency_rate_type='SPOT')`**
 
 Enables or disables the ability to override currency and exchange rates for a specific customer.
 
