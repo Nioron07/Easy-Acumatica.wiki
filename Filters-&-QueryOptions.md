@@ -1,188 +1,119 @@
-This page dives deep into using `Filter` and `QueryOptions` from **easy-acumatica** to build flexible, type-safe OData-v3 queries without manual string manipulation.
+This guide explains how to use the F object from **easy-acumatica** to build flexible, type-safe OData-v3 queries in a Pythonic way. This new method uses operator overloading to replace manual string manipulation.
 
----
+## **1\. Importing the Helper**
 
-## 1. Importing the Helpers
-
-```python
-from easy_acumatica.models.filter_builder import Filter, QueryOptions
-```
-
-## 2. The `Filter` Class
-
-`Filter` provides a fluent API for constructing individual or compound OData `$filter` expressions. Each method returns a **new** `Filter` instance (immutable design).
-
-### 2.1 Simple Predicates
-
-* **Equality**
-
-  ```python
-  f1 = Filter().eq("Quantity", 10)
-  assert f1.build() == "Quantity eq 10"
-  ```
-* **Greater Than / Less Than**
-
-  ```python
-  f2 = Filter().gt("Price", 99.99)
-  f3 = Filter().lt("Price", 150)
-  ```
-* **String Contains** (uses `substringof` under the hood)
-
-  ```python
-  f4 = Filter().contains("CustomerName", "Acme")
-  # => "substringof('Acme',CustomerName)"
-  ```
-
-> **Note:** Strings are automatically quoted and escaped.
-> E.g.,
->
-> ```python
-> Filter().eq("Name", "O'Connor")
-> # => "Name eq 'O''Connor'"
-> ```
-
-### 2.2 Custom‑Field References
-
-You can refer to Acumatica custom‑fields (Usr… fields) via the static `cf(...)` helper:
+To get started, import the F factory object.
 
 ```python
-cf_expr = Filter.cf("Decimal", "Document", "CuryBalanceWOTotal")
-# => "cf.Decimal(f='Document.CuryBalanceWOTotal')"
-
-// use in a predicate:
-f_amount = Filter().eq(cf_expr, "0M")
-# => "cf.Decimal(f='Document.CuryBalanceWOTotal') eq '0M'"
+from easy_acumatica.models.filter_builder import F
 ```
 
-### 2.3 Combining Filters
+## **2\. The F Object: Your Gateway to Filtering**
 
-* **Logical AND**
+The F object is a factory for creating **filter expressions**. You can refer to any field in your Acumatica entity by simply accessing it as an attribute on F.
 
-  ```python
-  f_and = Filter().eq("Status", "Open").and_(Filter().gt("Amount", 1000))
-  # => "Status eq 'Open' and Amount gt 1000"
-  ```
-* **Logical OR**
+* `F.FieldName` creates an expression for a standard field.  
+* `F.MainContact.Email` creates an expression for a field on a linked entity.
 
-  ```python
-  f_or = Filter().contains("Notes", "urgent").or_(Filter().lt("DueDate", "2025-01-01"))
-  ```
-* **Nested Composition**
+These F objects can then be combined using standard Python operators to build your filter.
 
-  ```python
-  complex = (
-      Filter()
-      .eq("Type", "Invoice")
-      .and_(
-          Filter()
-          .contains("CustomerID", "123")
-          .or_(Filter().gt("Total", 500))
-      )
-  )
-  # => "Type eq 'Invoice' and (substringof('123',CustomerID) or Total gt 500)"
-  ```
+## **3\. Building Filters with Operators**
 
----
+You can use familiar Python operators to create your filter logic. The library automatically translates them to the correct OData syntax.
 
-## 3. The `QueryOptions` Class
+### **3.1. Comparison Operators**
 
-`QueryOptions` bundles common OData parameters:
-`$filter`, `$expand`, `$select`, `$top`, `$skip` **and** `$custom`.
-Call `.to_params()` to get a `dict` suitable for `requests.get(..., params=...)`.
+| Python Operator | OData Equivalent | Example |
+| - | - | - |
+| `==` | eq | `F.Status == 'Active'` |  
+| `!=` | ne | `F.Type != 'Credit Memo'` |  
+| `>` | gt | `F.Amount > 100` |  
+| `>=` | ge | `F.Amount >= 100` |  
+| `<` | lt | `F.Amount < 500` |  
+| `<=` | le | `F.Amount <= 500` |
 
-### 3.1 Basic Usage
+### **3.2. Logical Operators**
+
+Because Python's and, or, and not keywords cannot be overloaded, we use the bitwise operators &, |, and \~ for logical operations.
+
+| Python Operator | OData Equivalent | Example |
+| - | - | - |
+| `&` | and | `(F.Status == 'Open') & (F.Amount > 1000)` |  
+| `\|` | or | `(F.Name == 'Matt') \| (F.Age >= 30)` |  
+| `~` | not | `~(F.Country == 'USA')` |
+
+**Important**: Always wrap individual clauses in parentheses () when combining them with logical operators to ensure correct precedence.
+
+### **3.3. Arithmetic Operators**
+
+Standard arithmetic operators `+`, `-`, `*`, `/`, and `%` are also supported.
 
 ```python
-flt = Filter().eq("Category", "Hardware").and_(Filter().lt("Stock", 20))
-opts = QueryOptions(
-    filter=flt,
-    select=["ItemID", "Name", "Stock"],
-    top=10
-)
-print(opts.to_params())
-# {
-#   '$filter': "Category eq 'Hardware' and Stock lt 20",
-#   '$select': 'ItemID,Name,Stock',
-#   '$top': '10'
-# }
+# OData: (Price mul 1.1) gt 50  
+filter_expr = (F.Price * 1.1) > 50
+
+# OData: (QtyOnHand sub QtyOnOrders) gt 0  
+inventory_check = (F.QtyOnHand - F.QtyOnOrders) > 0
 ```
 
-### 3.2 Using `$expand`
+## **4\. Using OData Functions**
 
-Retrieve related entities in one call:
+For OData functions like tolower, substringof, or round, you can chain methods directly onto your F object expressions.
+
+### **4.1. String Functions**
+
+* **contains(value)**: `F.CustomerName.contains('Acme')` \-\> `substringof('Acme', CustomerName)`  
+* **startswith(value)**: `F.SKU.startswith('PROD-')` \-\> `startswith(SKU, 'PROD-')`  
+* **endswith(value)**: `F.FileName.endswith('.pdf')` \-\> `endswith(FileName, '.pdf')` 
+* **tolower()**: `F.Email.tolower() == 'test@example.com'` 
+* **toupper()**: `F.Country.toupper() == 'USA'` 
+* **length()**: `F.Description.length() > 10`  
+* **trim()**: `F.Comment.trim() != ''` 
+* **indexof(substring)**: `F.Description.indexof('Error') > -1`  
+* **replace(find, replace\_with)**: `F.Description.replace(' ', '\_')`  
+* **concat(string)**: `F.FirstName.concat(' ').concat(F.LastName)`  
+* **substring(pos, length?)**: `F.AccountNumber.substring(0, 4\) == 'ACCT'`
+
+### **4.2. Date and Math Functions**
+
+* **.day(), .month(), .year(), .hour(), etc.**: `F.DueDate.month() == 12`  
+* **.round(), .floor(), .ceiling()**: `F.Freight.round() > 10`
+
+## **5\. Putting It All Together: Complex Examples**
+
+The true power of this new syntax is how cleanly these pieces can be combined.
+
+### **Example 1: Nested Logic**
+
+Find all open invoices over $500, or any invoice for a specific customer.
+```python
+filter1 = (F.Type == 'Invoice') & (F.Status == 'Open') & (F.Amount > 500)  
+filter2 = F.CustomerID == 'C00123'
+
+final_filter = filter1 | filter2  
+# This creates a filter like:  
+# ((((Type eq 'Invoice') and (Status eq 'Open')) and (Amount gt 500)) or (CustomerID eq 'C00123'))
+```
+### **Example 2: Chained Functions and Logic**
+
+Find all active customers whose email address is in the 'example.com' domain.
+```python
+active_customers = F.Status == 'Active'  
+email_check = F.MainContact.Email.tolower().endswith('@example.com')
+
+final_filter = active_customers & email_check
+# ((Status eq 'Active') and endswith(tolower(MainContact/Email),'@example.com'))
+```
+### **Example 3: Filtering on Custom Fields**
+
+You can easily filter on custom fields using the special F.cf() helper method.
 
 ```python
-opts2 = QueryOptions(
-    filter=flt,
-    expand=["Supplier", "WarehouseLocation"],
-    select=["ItemID", "Supplier/SupplierName"]
-)
-# => params['$expand'] == 'Supplier,WarehouseLocation'
+# Find records where the custom string field UsrRepairType is 'Battery'  
+cf_filter = F.cf("String", "ItemSettings", "UsrRepairType") == 'Battery'
+
+# Use it in a larger query  
+full_query = (F.IsActive == True) & cf_filter
+# ((IsActive eq true) and (cf.String(f='ItemSettings.UsrRepairType') eq 'Battery'))
 ```
-
-### 3.3 Skip & Pagination
-
-```python
-page1 = QueryOptions(filter=flt, top=20, skip=0)
-page2 = QueryOptions(filter=flt, top=20, skip=20)
-```
-
-### 3.4 Custom Fields (`$custom`)
-
-Request custom‑fields or user‑defined selectors:
-
-```python
-opts_c = QueryOptions(
-    filter=flt,
-    select=["ContactID", "DisplayName"],
-    custom=["ItemSettings.UsrRepairItemType","OtherView.UsrFlag"]
-)
-print(opts_c.to_params())
-# {
-#   '$filter': "Category eq 'Hardware' and Stock lt 20",
-#   '$select': 'ContactID,DisplayName',
-#   '$custom': 'ItemSettings.UsrRepairItemType,OtherView.UsrFlag'
-# }
-```
-
----
-
-## 4. Raw String Filters
-
-If you need advanced OData syntax, supply a raw string:
-
-```python
-opts_raw = QueryOptions(
-    filter="substringof('special',Description) eq true and Price gt 100",
-    select=["Description", "Price"]
-)
-```
-
----
-
-## 5. Advanced Examples
-
-### 5.1 Combining Multiple Conditions
-
-```python
-# paid invoices > $1,000 for CUST100 with 'urgent' notes
-f_paid = Filter().eq("IsPaid", True)
-f_amt = Filter().gt("TotalAmt", 1000)
-f_cust = Filter().eq("CustomerID", "CUST100")
-f_notes = Filter().contains("Notes", "urgent")
-
-combined = f_paid.and_(f_amt).and_(f_cust).and_(f_notes)
-params = QueryOptions(filter=combined, select=["InvoiceNbr","TotalAmt"]).to_params()
-```
-
-### 5.2 Mixing Expand and Filters
-
-```python
-# get shipped orders with line items
-f_status = Filter().eq("OrderStatus", "Shipped")
-opts = QueryOptions(
-    filter = f_status,
-    expand = ["OrderLines"],
-    select = ["OrderNbr","OrderLinesQty","OrderLinesAmount"]
-)
-```
+This updated approach provides a much more intuitive and less error-prone way to construct powerful OData queries.
