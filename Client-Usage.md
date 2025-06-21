@@ -78,6 +78,9 @@ client.records   # RecordsService for generic CRUD operations
 | `session`    | `requests.Session` | Underlying HTTP session for all requests. |
 | `contacts`   | `ContactsService`  | Methods for Contact entities.             |
 | `records`    | `RecordsService`   | Generic record create/read/update/delete. |
+| `codes`   | `CodesService`  | Allows for creation of payroll, benefit, and earning codes.|
+| `customers`    | `CustomersService`   | Methods for Customer entities. |
+| `files`    | `FilesService`   | Generic file create/read/update/delete. |
 
 ---
 

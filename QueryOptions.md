@@ -1,5 +1,3 @@
-## **The QueryOptions Class**
-
 QueryOptions is a container class that bundles all common OData parameters into a single, easy-to-use object. It works seamlessly with the F object to handle $filter expressions and provides intelligent helpers for $custom and $expand.
 
 To use it, import the necessary helpers:
