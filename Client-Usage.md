@@ -78,6 +78,8 @@ Access Acumatica endpoints through typed sub-services attached to the client.
 | actions | `ActionsService` | Methods for executing standard and custom business logic actions. |
 | activities | `ActivitiesService` | Methods for creating and linking activities to other records. |
 | accounts | `AccountsService` | Methods for managing GL Accounts and Account Groups. |
+| payments | `PaymentsService` | Methods for creating, retreiving, and releasing payments. |
+| invoices | `InvoicesService` | Allows for creating, retreiving, updating, and releasing invoices. |
 
 ## **5. `get_endpoint_info()`**
 This method is meant to provide general Acumatica build information as well as provide a list of endpoints
