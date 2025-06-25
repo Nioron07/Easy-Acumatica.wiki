@@ -15,6 +15,7 @@
     * [ActivitiesService](Activities-Sub-Service)
     * [PaymentsService](Payments-Sub-Service)
     * [InvoicesService](Invoices-Sub-Service)
+    * [EmployeesService](Employees-Sub-Service)
 * **Models**
   * [RecordBuilder](/Nioron07/Easy-Acumatica/wiki/Record-Builder)
   * [ContactBuilder](/Nioron07/Easy-Acumatica/wiki/Contact-Builder)
@@ -23,5 +24,6 @@
   * [CodeBuilder](/Nioron07/Easy-Acumatica/wiki/Code-Builder)
   * [PaymentBuilder](/Nioron07/Easy-Acumatica/wiki/Payment-Builder)
   * [InvoiceBuilder](/Nioron07/Easy-Acumatica/wiki/Invoice-Builder)
+  * [EmployeeBuilder](/Nioron07/Easy-Acumatica/wiki/Employee-Builder)
   * [Filters](/Nioron07/Easy-Acumatica/wiki/Filters)
   * [QueryOptions](/Nioron07/Easy-Acumatica/wiki/QueryOptions)

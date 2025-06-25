@@ -80,6 +80,7 @@ Access Acumatica endpoints through typed sub-services attached to the client.
 | accounts | `AccountsService` | Methods for managing GL Accounts and Account Groups. |
 | payments | `PaymentsService` | Methods for creating, retreiving, and releasing payments. |
 | invoices | `InvoicesService` | Allows for creating, retreiving, updating, and releasing invoices. |
+| employees | `EmployeesService` | Simple service which provides creation and retrieval functionality for employees. |
 
 ## **5. `get_endpoint_info()`**
 This method is meant to provide general Acumatica build information as well as provide a list of endpoints
