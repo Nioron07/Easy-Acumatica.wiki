@@ -81,6 +81,8 @@ Access Acumatica endpoints through typed sub-services attached to the client.
 | payments | `PaymentsService` | Methods for creating, retreiving, and releasing payments. |
 | invoices | `InvoicesService` | Allows for creating, retreiving, updating, and releasing invoices. |
 | employees | `EmployeesService` | Simple service which provides creation and retrieval functionality for employees. |
+| leads | `LeadsService` | Allows for the creation of new leads |
+| ledgers | `LedgersService` | Allows for the retrieval of ledger records |
 
 ## **5. `get_endpoint_info()`**
 This method is meant to provide general Acumatica build information as well as provide a list of endpoints
