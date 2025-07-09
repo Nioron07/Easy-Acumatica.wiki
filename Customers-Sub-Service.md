@@ -56,13 +56,14 @@ customer_payload = (
 # Create the customer  
 new_customer = client.customers.create_customer("24.200.001", customer_payload)  
 print(f"Successfully created customer with ID: {new_customer['CustomerID']['value']}")
+```
 
-### **update_customer(api_version, builder, options)**
+### **`update_customer(api_version, builder, options)`**
 
 Use this method to update one or more existing customers. You **must** provide a filter in the options to specify which customer(s) to update.
 
 **Example: Update a customer's class based on their email**
-
+```python
 # Find the customer with a specific email address  
 update_filter = F.MainContact.Email == 'test@newinnovations.com'  
 opts = QueryOptions(filter=update_filter)
