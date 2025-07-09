@@ -18,6 +18,7 @@
     * [EmployeesService](Employees-Sub-Service)
     * [LeadsService](Leads-Sub-Service)
     * [LedgersService](Ledgers-Sub-Service)
+    * [CasesService](Cases-Sub-Service)
 * **Models**
   * [RecordBuilder](/Nioron07/Easy-Acumatica/wiki/Record-Builder)
   * [ContactBuilder](/Nioron07/Easy-Acumatica/wiki/Contact-Builder)
