@@ -25,6 +25,9 @@
     * [SalesOrdersService](Sales-Order-Sub-Service)
     * [ShipmentService](Shipment-Sub-Service)
     * [StockItemsService](Stock-Items-Sub-Service)
+    * [ServiceOrdersService](Service-Orders-Sub-Service)
+    * [PurchaseOrdersService](Purchase-Orders-Sub-Service)
+    * [PurchaseReceiptsService](Purchase-Receipts-Sub-Service)
 * **Models**
   * [RecordBuilder](/Nioron07/Easy-Acumatica/wiki/Record-Builder)
   * [ContactBuilder](/Nioron07/Easy-Acumatica/wiki/Contact-Builder)
@@ -46,3 +49,5 @@
   * [SalesOrderBuilder](/Nioron07/Easy-Acumatica/wiki/Sales-Order-Builder)
   * [ShipmentBuilder](/Nioron07/Easy-Acumatica/wiki/Shipment-Builder)
   * [StockItemBuilder](/Nioron07/Easy-Acumatica/wiki/Stock-Item-Builder)
+  * [PurchaseReceiptBuilder](/Nioron07/Easy-Acumatica/wiki/Purchase-Receipt-Builder)
+  * [PurchaseOrderBuilder](/Nioron07/Easy-Acumatica/wiki/Purchase-Order-Builder)
