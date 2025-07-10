@@ -1,153 +1,130 @@
-This guide covers the `InventoryService`, which is your primary tool for interacting with inventory-related records and actions through the contract-based API.
+This guide covers the `EmployeesService`, which is your primary tool for interacting with employee-related records through the contract-based API.
 
-## **1. Understanding the Service's Purpose**
+## **1. Importing Helpers**
 
-The `InventoryService` provides methods for managing inventory transactions, such as creating and releasing inventory issues. It also includes helpers for querying inventory levels and updating warehouse-specific item details.
+Before you start, import the necessary builders and query helpers. The `EmployeesService` methods rely on these to construct payloads and define query parameters.
 
-## **2. Importing Helpers**
-
-Before you start, import the necessary builders for creating payloads.
-
-```
-from easy_acumatica.models.inventory_issue_builder import InventoryIssueBuilder
-from easy_acumatica.models.item_warehouse_builder import ItemWarehouseBuilder
-from easy_acumatica.models.inquiry_builder import InquiryBuilder
-
+```python
+from easy_acumatica.models.employee_builder import EmployeeBuilder
+from easy_acumatica.models.employee_payroll_class_builder import EmployeePayrollClassBuilder
+from easy_acumatica.models.employee_payroll_settings_builder import EmployeePayrollSettingsBuilder
+from easy_acumatica.models.query_builder import QueryOptions
 ```
 
-## **3. InventoryService Methods**
+## **2. Understanding the Service's Purpose**
 
-The following table summarizes the primary methods available in the `InventoryService`.
+The `EmployeesService` provides a set of methods for creating and managing core employee records, payroll classes, and payroll settings. It acts as the main interface for all employee-related actions, orchestrating the calls to different API endpoints.
 
-| Method | Description | Key Parameters | 
- | ----- | ----- | ----- | 
-| **`.create_inventory_issue()`** | Creates a new inventory issue record. | `api_version`, `builder` | 
-| **`.release_inventory_issue()`** | Releases an existing inventory issue. Polls for completion. | `api_version`, `reference_nbr` | 
-| **`.get_inventory_quantity_available()`** | Retrieves quantity information for an item. | `api_version`, `inventory_id`, `last_modified_date_time` | 
-| **`.get_inventory_summary()`** | Retrieves summary information for an item. | `api_version`, `inventory_id` | 
-| **`.update_item_warehouse_details()`** | Updates warehouse-specific settings for an item. | `api_version`, `builder` | 
+## **3. EmployeesService Methods**
 
-## **4. Creating and Releasing Inventory Issues**
+The following table summarizes the primary methods available in the `EmployeesService`.
 
-A common workflow is to first create an inventory issue and then release it.
+| Method | Description | Key Parameters |
+| :--- | :--- | :--- |
+| **`.create_employee()`** | Creates a new employee record. | `api_version`, `builder` |
+| **`.get_employees()`** | Retrieves a list of employees based on query options. | `api_version`, `options` |
+| **`.create_employee_payroll_class()`** | Creates a new employee payroll class definition. | `api_version`, `builder` |
+| **`.update_employee_payroll_settings()`** | Updates the payroll settings for a specific employee. | `api_version`, `builder` |
 
-### **`create_inventory_issue(api_version, builder)`**
+## **4. Creating and Retrieving Employees**
 
-This method creates a new inventory issue record. You must provide an `InventoryIssueBuilder` instance containing the transaction details.
+A common workflow is to create new employees or query for existing ones.
 
-**Example: Create a new inventory issue**
+### **`create_employee(api_version, builder)`**
 
-```
-from easy_acumatica.models.inventory_issue_builder import InventoryIssueBuilder
+This method creates a new employee record. You must provide an `EmployeeBuilder` instance containing the employee's details.
 
-# 1. Build the inventory issue payload
-issue_payload = (
-    InventoryIssueBuilder()
-    .set("Description", "Issue for project materials")
-    .add_detail(
-        inventory_id="RAW-MAT-01",
-        warehouse="MAIN",
-        quantity=10,
-        uom="EACH"
-    )
+**Example: Create a new employee**
+
+```python
+# 1. Build the employee payload
+employee_payload = (
+    EmployeeBuilder()
+    .employee_id("NEWEMP01")
+    .employee_name("Jane Doe")
+    .status("Active")
+    .set("Department", "SALES")
 )
 
 # 2. Use the payload to create the record
 try:
-    new_issue = client.inventory.create_inventory_issue("24.200.001", issue_payload)
-    issue_ref_nbr = new_issue['ReferenceNbr']['value']
-    print(f"Successfully created inventory issue: {issue_ref_nbr}")
+    new_employee = client.employees.create_employee("24.200.001", employee_payload)
+    print(f"Successfully created employee: {new_employee['EmployeeID']['value']}")
 except Exception as e:
-    print(f"Failed to create inventory issue: {e}")
-
+    print(f"Failed to create employee: {e}")
 ```
 
-### **`release_inventory_issue(api_version, reference_nbr, ...)`**
+### **`get_employees(api_version, options)`**
 
-This method invokes the `ReleaseInventoryIssue` action on an existing inventory issue. This is a long-running action, so the method handles the polling necessary to wait for completion.
+This method retrieves a list of employees. You can use `QueryOptions` to filter, select, and expand the results.
 
-**Example: Release the previously created issue**
+**Example: Get all active employees in the engineering department**
 
-```
-# The reference number from the created issue
-issue_ref_nbr = "004683" 
+```python
+# 1. Define query options
+query = (
+    QueryOptions()
+    .select("EmployeeID", "EmployeeName", "Status")
+    .filter("Status eq 'Active' and Department eq 'ENGI'")
+)
 
+# 2. Retrieve the employees
 try:
-    # This will block until the release is complete or it times out
-    client.inventory.release_inventory_issue(
-        "24.200.001",
-        reference_nbr=issue_ref_nbr
-    )
-    print(f"Successfully released inventory issue: {issue_ref_nbr}")
+    active_engineers = client.employees.get_employees("24.200.001", options=query)
+    for emp in active_engineers:
+        print(f"ID: {emp['EmployeeID']['value']}, Name: {emp['EmployeeName']['value']}")
 except Exception as e:
-    print(f"Failed to release inventory issue: {e}")
-
+    print(f"Failed to get employees: {e}")
 ```
 
-## **5. Inventory Inquiries**
+## **5. Creating an Employee Payroll Class**
 
-The service includes helpers to query common inventory-related inquiry forms. These methods use the `InquiryBuilder` to construct the request.
+### **`create_employee_payroll_class(api_version, builder)`**
 
-### **`get_inventory_quantity_available(api_version, inventory_id, ...)`**
+This method creates a new, reusable payroll class. You must provide an `EmployeePayrollClassBuilder` instance.
 
-Retrieves quantity information for a specific item.
+```python
+# 1. Build the payroll class payload
+payroll_class_payload = (
+    EmployeePayrollClassBuilder()
+    .employee_payroll_class_id("CONTRACTOR")
+    .description("1099 Contractors")
+    .payroll_defaults(payGroup="WEEKLY", paymentMethod="Check")
+)
 
-```
+# 2. Use the payload to create the record
 try:
-    # Fetch quantity data for a specific item
-    quantity_data = client.inventory.get_inventory_quantity_available(
-        "24.200.001",
-        inventory_id="MYITEM",
-        last_modified_date_time="2023-01-01T00:00:00"
-    )
-    for row in quantity_data:
-        print(f"Warehouse: {row['Warehouse']['value']}, Qty Available: {row['QtyAvailable']['value']}")
+    new_class = client.employees.create_employee_payroll_class("24.200.001", payroll_class_payload)
+    print(f"Successfully created payroll class: {new_class['EmployeePayrollClassID']['value']}")
 except Exception as e:
-    print(f"Failed to get quantity data: {e}")
-
+    print(f"Failed to create payroll class: {e}")
 ```
 
-### **`get_inventory_summary(api_version, inventory_id)`**
+## **6. Updating Employee Payroll Settings**
 
-Retrieves summary information for a specific item across all warehouses.
+### **`update_employee_payroll_settings(api_version, builder)`**
 
-```
-try:
-    # Fetch summary data for a specific item
-    summary_data = client.inventory.get_inventory_summary("24.200.001", "MYITEM")
-    for row in summary_data:
-        print(f"Warehouse: {row['Warehouse']['value']}, Qty On Hand: {row['QtyOnHand']['value']}")
-except Exception as e:
-    print(f"Failed to get summary data: {e}")
+This method allows you to modify the payroll settings for a specific, existing employee. You must identify the employee using the `EmployeePayrollSettingsBuilder`.
 
-```
+**Example: Assign a payroll class and payment method to an employee**
 
-## **6. Updating Item Warehouse Details**
-
-### **`update_item_warehouse_details(api_version, builder)`**
-
-This method allows you to update settings for an item at a specific warehouse, such as replenishment settings or default GL accounts.
-
-**Example: Update the default issue-from location for an item**
-
-```
-from easy_acumatica.models.item_warehouse_builder import ItemWarehouseBuilder
-
-# 1. Build the update payload
-item_warehouse_payload = (
-    ItemWarehouseBuilder()
-    .inventory_id("MYITEM")
-    .warehouse("MAIN")
-    .set("DefaultIssueFrom", "RECEIVING") # Set the new default location
+```python
+# 1. Build the settings update payload
+settings_payload = (
+    EmployeePayrollSettingsBuilder()
+    .employee_id("EP00000099")
+    .class_id("CONTRACTOR")
+    .payment_method("DirectDeposit")
+    .cash_account("10100")
 )
 
 # 2. Use the payload to update the record
 try:
-    updated_details = client.inventory.update_item_warehouse_details(
+    updated_settings = client.employees.update_employee_payroll_settings(
         "24.200.001",
-        builder=item_warehouse_payload
+        builder=settings_payload
     )
-    print(f"Successfully updated warehouse details for item: {updated_details['InventoryID']['value']}")
+    print(f"Successfully updated settings for: {updated_settings['EmployeeID']['value']}")
 except Exception as e:
-    print(f"Failed to update item warehouse details: {e}")
+    print(f"Failed to update settings: {e}")
 ```
