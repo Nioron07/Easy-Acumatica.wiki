@@ -7,6 +7,7 @@ Before you start, import the necessary builders and query helpers. The `BomsServ
 ```python
 from easy_acumatica.models.bom_builder import BOMBuilder
 from easy_acumatica.models.query_builder import QueryOptions
+from easy_acumatica.filters import F
 ```
 
 ## **2. Understanding the Service's Purpose**
@@ -69,7 +70,10 @@ This method can retrieve either a list of all BOMs or a single BOM if both `bom_
 
 ```python
 # 1. Define query options
-query = QueryOptions().filter("Active eq true").select("BOMID,Revision,Description")
+query = QueryOptions(
+    filter=F.Active == True,
+    select="BOMID,Revision,Description"
+)
 
 # 2. Retrieve the BOMs
 try:
@@ -83,7 +87,7 @@ except Exception as e:
 **Example 2: Get a single, specific BOM with its materials expanded**
 ```python
 # 1. Define query options to expand materials
-query = QueryOptions().expand("Materials")
+query = QueryOptions(expand=["Materials"])
 
 # 2. Retrieve the specific BOM
 try:
@@ -98,4 +102,3 @@ try:
         print(f"  - Component: {material['ComponentID']['value']}")
 except Exception as e:
     print(f"Failed to get specific BOM: {e}")
-```
