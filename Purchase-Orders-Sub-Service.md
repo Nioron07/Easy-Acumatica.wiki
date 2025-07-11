@@ -43,7 +43,7 @@ po_payload = (
 )
 
 # 2. Define options to expand the details in the response
-query_options = QueryOptions().expand("Details")
+query_options = QueryOptions(expand=["Details"])
 
 # 3. Use the payload to create the record
 try:
