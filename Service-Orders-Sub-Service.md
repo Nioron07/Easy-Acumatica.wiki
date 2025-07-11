@@ -9,6 +9,7 @@ Before you start, import the necessary query helpers. The `ServiceOrdersService`
 
 ```python
 from easy_acumatica.models.query_builder import QueryOptions
+from easy_acumatica.filters import F
 ```
 
 ## **2. Understanding the Service's Purpose**
@@ -35,12 +36,11 @@ This method retrieves a list of service orders. You can use `QueryOptions` to fi
 
 ```python
 # 1. Define query options
-query = (
-    QueryOptions()
-    .select("OrderNbr", "CustomerID", "Status", "Description")
-    .filter("Status eq 'Open'")
-    .orderby("CreatedDateTime desc")
-    .top(5)
+query = QueryOptions(
+    select="OrderNbr,CustomerID,Status,Description",
+    filter=F.Status == 'Open',
+    orderby="CreatedDateTime desc",
+    top=5
 )
 
 # 2. Retrieve the service orders
