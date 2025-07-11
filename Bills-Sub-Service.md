@@ -7,6 +7,7 @@ Before you start, import the necessary builders and query helpers. The `BillsSer
 ```python
 from easy_acumatica.models.bill_builder import BillBuilder
 from easy_acumatica.models.query_builder import QueryOptions
+fropm easu_acumatica.models.filter_builder import F
 ```
 
 ## **2. Understanding the Service's Purpose**
