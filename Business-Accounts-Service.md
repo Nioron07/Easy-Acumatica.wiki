@@ -6,6 +6,7 @@ Before you start, import the necessary query helpers. The `BusinessAccountsServi
 
 ```python
 from easy_acumatica.models.query_builder import QueryOptions
+from easy_acumatica.models.filter_builder import F
 ```
 
 ## **2. Understanding the Service's Purpose**
@@ -50,7 +51,7 @@ except Exception as e:
 **Example 2: Get a single, specific business account by its ID**
 ```python
 # 1. Define query options to filter by the specific ID
-query = QueryOptions().filter("BusinessAccountID eq 'VENDACME'")
+query = QueryOptions(filter=F.BusinessAccountID == "000001", expand=["MainContact"])
 
 # 2. Retrieve the specific account
 try:
