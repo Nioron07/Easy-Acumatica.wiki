@@ -38,7 +38,7 @@ First, instantiate and authenticate:
 ```python
 from easy_acumatica.models.filter_builder import F  
 from easy_acumatica.models.query_builder import QueryOptions, CustomField  
-from easy_acumatica.models.customer_builder import CustomerBuilder
+from easy_acumatica.models.contact_builder import ContactBuilder
 
 client = AcumaticaClient(
     base_url="https://demo.acumatica.com",
